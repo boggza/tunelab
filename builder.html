@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Builder · TuneLab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ff5a1f'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%230b0d10'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Three.js, loaded by the 3D viewer when it starts -->
+    <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body class="page-builder">
+    <header class="topbar">
+        <a class="logo" href="index.html" aria-label="TuneLab home">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="currentColor"/><path d="M16 4v8M16 20v8M4 16h8M20 16h8" stroke="currentColor" stroke-width="3"/></svg>
+            <span>TUNE<b>LAB</b></span>
+        </a>
+        <nav class="nav">
+            <a href="index.html#search">Find a car</a>
+            <a href="index.html#garage">My garage</a>
+        </nav>
+    </header>
+
+    <main id="builder" hidden>
+        <div class="build-head">
+            <div class="build-title">
+                <p class="eyebrow" id="carMeta"></p>
+                <h1 id="carTitle"></h1>
+                <div class="mode-switch" role="group" aria-label="What to design">
+                    <button type="button" data-mode="exterior" aria-pressed="true">Exterior</button>
+                    <button type="button" data-mode="interior" aria-pressed="false">Interior</button>
+                </div>
+            </div>
+            <div class="build-actions">
+                <input id="buildName" class="text-in" type="text" maxlength="40" aria-label="Build name" placeholder="Name your build">
+                <button class="btn primary" id="saveBtn" type="button">Save to garage</button>
+                <button class="btn" id="saveNewBtn" type="button" hidden>Save as new</button>
+                <button class="btn" id="shareBtn" type="button">Share link</button>
+                <button class="btn ghost" id="resetBtn" type="button">Reset</button>
+            </div>
+        </div>
+
+        <div class="builder-grid">
+            <section class="viewer" aria-label="Car preview">
+                <div class="stage-wrap">
+                    <div class="stage is-3d" id="stage" data-bg="showroom">
+                        <div class="stage-view" id="stageView">
+                            <div class="layer layer-3d" id="layer3d"></div>
+                            <div class="layer layer-parts" id="layerParts" hidden></div>
+                        </div>
+                        <div class="stage-msg" id="stageMsg" hidden></div>
+                        <div class="hud" id="hud"></div>
+                        <div class="plate" id="plate" hidden></div>
+                        <div class="view-tools" id="viewTools" role="group" aria-label="Camera views" hidden>
+                            <button type="button" data-view="front">Front</button>
+                            <button type="button" data-view="front34">Front ¾</button>
+                            <button type="button" data-view="left">Left</button>
+                            <button type="button" data-view="right">Right</button>
+                            <button type="button" data-view="rear34">Rear ¾</button>
+                            <button type="button" data-view="rear">Rear</button>
+                            <button type="button" data-view="top">Top</button>
+                        </div>
+                        <div class="zoom-tools" id="zoomTools" hidden>
+                            <button type="button" data-zoom="0.8" aria-label="Zoom in">+</button>
+                            <button type="button" data-zoom="1.25" aria-label="Zoom out">−</button>
+                        </div>
+                    </div>
+                    <div class="model-bar" id="modelBar" hidden></div>
+                    <div class="cabin-tools" id="cabinTools" hidden>
+                        <span class="muted small">Drag the car to look around, or:</span>
+                        <button class="tool" type="button" data-look="35,0,0" aria-label="Look left">◀</button>
+                        <button class="tool" type="button" data-look="-35,0,0" aria-label="Look right">▶</button>
+                        <button class="tool" type="button" data-look="0,12,0" aria-label="Look up">▲</button>
+                        <button class="tool" type="button" data-look="0,-12,0" aria-label="Look down">▼</button>
+                        <button class="tool" type="button" data-look="0,0,0.25">Step in</button>
+                        <button class="tool" type="button" data-look="0,0,-0.25">Step back</button>
+                        <button class="tool" id="seatBtn" type="button">Back seat view</button>
+                    </div>
+                    <div class="stage-tools">
+                        <button class="tool drive-cta" id="driveBtn" type="button" hidden>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M3.5 10.5 9.7 11M20.5 10.5 14.3 11M12 14.5V21" stroke="currentColor" stroke-width="2"/></svg>
+                            Drive
+                        </button>
+                        <button class="tool" id="recenterBtn" type="button" hidden>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            Reset camera
+                        </button>
+                        <button class="tool" id="followBtn" type="button" aria-pressed="true" title="Move the camera to the part you change" hidden>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+                            Follow parts
+                        </button>
+                        <button class="tool" id="lightsBtn" type="button" aria-pressed="false" hidden>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                            Lights
+                        </button>
+                        <button class="tool" id="revBtn" type="button">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 16l5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                            Rev engine
+                        </button>
+                        <button class="tool" id="spinBtn" type="button" aria-pressed="false" hidden>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>
+                            Roll wheels
+                        </button>
+                        <label class="tool select-tool">
+                            <span class="sr-only">Background</span>
+                            <select id="bgSel">
+                                <option value="showroom">Showroom</option>
+                                <option value="garage">Garage</option>
+                                <option value="night">Night city</option>
+                                <option value="track">Race track</option>
+                                <option value="sunset">Sunset</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+                <div class="stats" id="stats"></div>
+                <section class="market" id="market" aria-label="Buy this car"></section>
+                <figure class="ref" id="ref" hidden></figure>
+            </section>
+
+            <section class="tuner" aria-label="Tuning options">
+                <nav class="tabs" id="tabs" role="tablist"></nav>
+                <div class="panel" id="panel"></div>
+            </section>
+        </div>
+    </main>
+
+    <main class="empty-builder" id="emptyBuilder" hidden>
+        <h1>No car selected</h1>
+        <p class="muted">Search for any car first, then come back here to tune it.</p>
+        <a class="btn primary" href="index.html#search">Find a car</a>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="js/cars.js"></script>
+    <script src="js/parts.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/interior.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/market.js"></script>
+    <script src="js/vehicles3d.js"></script>
+    <script src="js/car3d.js"></script>
+    <script src="js/parts3d.js"></script>
+    <script src="js/render3d.js"></script>
+    <script src="js/cabin3d.js"></script>
+    <script src="js/body3d.js"></script>
+    <script src="js/viewer3d.js"></script>
+    <script src="js/drive/physics.js"></script>
+    <script src="js/drive/maps.js"></script>
+    <script src="js/drive/ground.js"></script>
+    <script src="js/drive/sky.js"></script>
+    <script src="js/drive/world.js"></script>
+    <script src="js/drive/scenery.js"></script>
+    <script src="js/drive/traffic.js"></script>
+    <script src="js/drive/fx.js"></script>
+    <script src="js/drive/samples.js"></script>
+    <script src="js/drive/post.js"></script>
+    <script src="js/drive/audio.js"></script>
+    <script src="js/drive/cameras.js"></script>
+    <script src="js/drive/modes.js"></script>
+    <script src="js/drive/hud.js"></script>
+    <script src="js/drive/input.js"></script>
+    <script src="js/drive/drive.js"></script>
+    <script src="js/drive/menu.js"></script>
+    <script src="js/builder.js"></script>
+</body>
+</html>

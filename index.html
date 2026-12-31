@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TuneLab · Build and tune any car</title>
+    <meta name="description" content="Search any car and tune it: body kits, engine swaps, wheels, lights, suspension and more. Save your builds to your own garage.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ff5a1f'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%230b0d10'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-home">
+    <header class="topbar">
+        <a class="logo" href="index.html" aria-label="TuneLab home">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="currentColor"/><path d="M16 4v8M16 20v8M4 16h8M20 16h8" stroke="currentColor" stroke-width="3"/></svg>
+            <span>TUNE<b>LAB</b></span>
+        </a>
+        <nav class="nav">
+            <a href="#search">Find a car</a>
+            <a href="#garage">My garage</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero" id="search">
+            <div class="hero-text">
+                <p class="eyebrow">Online car configurator</p>
+                <h1>Pick any car.<br><span class="accent">Tune everything.</span></h1>
+                <p class="lead">Body kits, engine swaps, turbos, wheels, lights and suspension. Build your dream car and park it in your garage.</p>
+                <form class="searchbar" id="searchForm" role="search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <input id="q" type="search" placeholder="Search any car, e.g. Supra, BMW M3, Ford F-150 2020" autocomplete="off" aria-label="Search for a car">
+                    <button class="btn primary" type="submit">Search</button>
+                </form>
+                <div class="brand-row" id="brands"></div>
+                <div class="region-row">
+                    <label for="regionSel">Show “for sale” links for</label>
+                    <select id="regionSel" class="text-in"></select>
+                </div>
+            </div>
+            <a class="hero-car" id="heroCar" href="#search"></a>
+        </section>
+
+        <section class="results" id="results" aria-live="polite"></section>
+
+        <section class="garage" id="garage">
+            <div class="section-head">
+                <div>
+                    <h2>My garage</h2>
+                    <p class="muted" id="garageSummary"></p>
+                </div>
+                <div class="garage-tools">
+                    <input id="garageFilter" class="text-in" type="search" placeholder="Filter builds" aria-label="Filter builds">
+                    <select id="garageSort" class="text-in" aria-label="Sort builds">
+                        <option value="new">Newest first</option>
+                        <option value="hp">Most power</option>
+                        <option value="fast">Quickest 0–100</option>
+                        <option value="rating">Best rating</option>
+                        <option value="name">Name A–Z</option>
+                    </select>
+                    <button class="btn" id="exportBtn" type="button">Export</button>
+                    <label class="btn" for="importFile">Import</label>
+                    <input id="importFile" type="file" accept="application/json,.json" hidden>
+                </div>
+            </div>
+            <div class="gallery" id="gallery"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>TuneLab · Specs are approximate and for fun. Global model list from the <a href="https://vpic.nhtsa.dot.gov/api/" target="_blank" rel="noopener">NHTSA vPIC database</a>. 3D models are Creative Commons works from <a href="https://huggingface.co/datasets/allenai/objaverse" target="_blank" rel="noopener">Objaverse</a>, credited to their authors on each car's page; bodies marked “approximate” are built by TuneLab. Some models are licensed for non-commercial use only. Photos come from Wikipedia.</p>
+    </footer>
+
+    <dialog id="customDialog" class="dialog">
+        <form method="dialog" id="customForm">
+            <h2>Create a custom car</h2>
+            <p class="muted">Can't find it? Add any car by hand. You can still change everything in the builder.</p>
+            <div class="base-grid">
+                <label>Make<input class="text-in" name="make" required maxlength="60" placeholder="e.g. Lada"></label>
+                <label>Model<input class="text-in" name="model" required maxlength="80" placeholder="e.g. Samara"></label>
+                <label>Year<input class="text-in" name="years" maxlength="20" placeholder="e.g. 1990"></label>
+                <label>Body style<select name="body" id="customBody"></select></label>
+                <label>Power (hp)<input class="text-in" name="hp" type="number" min="10" max="5000" value="150"></label>
+                <label>Torque (Nm)<input class="text-in" name="tq" type="number" min="10" max="6000" value="200"></label>
+                <label>Weight (kg)<input class="text-in" name="kg" type="number" min="300" max="6000" value="1300"></label>
+                <label>Drivetrain<select name="drive"><option>FWD</option><option>RWD</option><option value="AWD">AWD / 4WD</option></select></label>
+                <label class="wide">Engine<input class="text-in" name="engine" maxlength="60" placeholder="e.g. 1.5L I4, 5.0L V8, Electric" value="2.0L I4"></label>
+            </div>
+            <div class="dialog-actions">
+                <button class="btn ghost" value="cancel" formnovalidate type="submit">Cancel</button>
+                <button class="btn primary" value="create" type="submit">Start building</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="js/cars.js"></script>
+    <script src="js/parts.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/vehicles3d.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/market.js"></script>
+    <script src="js/home.js"></script>
+</body>
+</html>

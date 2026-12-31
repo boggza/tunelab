@@ -2,9 +2,11 @@
 
 A 3D car configurator and driving simulator that runs in the browser: 522 cars, tuning parts, 15 maps and 6 driving modes.
 
+**Play it: https://boggza.github.io/tunelab/**
+
 ## Start
 
-Open `index.html` in Chrome or Edge. There is nothing to install or build. An internet connection is needed, because Three.js and the 3D models are loaded when a car is opened.
+Use the link above, or open `index.html` in Chrome or Edge. There is nothing to install or build. An internet connection is needed, because Three.js and the 3D models are loaded when a car is opened.
 
 ## Good to know
 
